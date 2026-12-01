@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#42116b">
+  <title>Açaí Delivery | Faça seu pedido</title>
+  <style>
+    :root {
+      --purple: #42116b;
+      --purple-2: #67269a;
+      --light: #f7f1fb;
+      --text: #241b2b;
+      --muted: #746b79;
+      --green: #168447;
+      --border: #e8deee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f5f2f7; color: var(--text);
+      font-family: Arial, Helvetica, sans-serif; line-height: 1.45;
+    }
+    .container { width: min(720px, 100% - 28px); margin: 24px auto 48px; }
+    header {
+      color: white; padding: 28px 24px; border-radius: 20px 20px 0 0;
+      background: linear-gradient(135deg, #351052, #7133a0);
+    }
+    header h1 { margin: 0 0 7px; font-size: clamp(26px, 6vw, 36px); }
+    header p { margin: 0; color: #eee0f8; }
+    .hero {
+      height: 180px; display: grid; place-items: center; font-size: 76px;
+      background: radial-gradient(circle at 50% 40%, #a66bd0, #4b1b72 72%);
+    }
+    main {
+      background: white; padding: 24px; border-radius: 0 0 20px 20px;
+      box-shadow: 0 12px 36px #24102f12;
+    }
+    section { margin: 0 0 26px; }
+    h2 { color: var(--purple); font-size: 20px; margin: 0 0 14px; }
+    .product, .flavor, .summary-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .product { padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .product:last-child { border-bottom: 0; }
+    .product strong { display: block; }
+    .price { color: var(--green); font-weight: 700; margin-top: 3px; }
+    .counter { display: flex; align-items: center; gap: 10px; }
+    button, input, textarea, select { font: inherit; }
+    .counter button {
+      width: 34px; height: 34px; border: 0; border-radius: 50%;
+      background: var(--purple); color: white; font-size: 20px; cursor: pointer;
+    }
+    .counter button:active, .send:active { transform: scale(.98); }
+    .count { min-width: 18px; text-align: center; font-weight: 700; }
+    .flavors { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .flavor {
+      justify-content: flex-start; background: var(--light); padding: 11px;
+      border-radius: 10px; font-size: 14px; cursor: pointer;
+    }
+    .flavor input { accent-color: var(--purple); width: 17px; height: 17px; }
+    label.field { display: block; font-weight: 700; margin: 13px 0 6px; }
+    input[type="text"], input[type="tel"], textarea, select {
+      width: 100%; padding: 12px; border: 1px solid #d9cedf; border-radius: 10px;
+      background: white; color: var(--text); outline-color: var(--purple-2);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .payment { display: flex; flex-wrap: wrap; gap: 12px; }
+    .payment label { background: var(--light); padding: 10px 12px; border-radius: 9px; }
+    .payment input { accent-color: var(--purple); }
+    .summary {
+      background: var(--light); border-radius: 14px; padding: 16px; margin-top: 8px;
+    }
+    .summary-row { padding: 5px 0; }
+    .total { border-top: 1px solid #d9cbe4; margin-top: 10px; padding-top: 12px; font-size: 20px; font-weight: 800; }
+    .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    .send {
+      display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px;
+      margin-top: 20px; color: white; background: #168447; font-weight: 800;
+      font-size: 17px; cursor: pointer;
+    }
+    .send:disabled { opacity: .45; cursor: not-allowed; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 0 0; }
+    @media (max-width: 480px) {
+      main { padding: 18px; }
+      .flavors { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍇 Açaí Delivery</h1>
+      <p>Monte seu pedido e receba em casa!</p>
+    </header>
+    <div class="hero" role="img" aria-label="Tigela de açaí">🍧</div>
+
+    <main>
+      <section>
+        <h2>1. Escolha o tamanho</h2>
+        <div id="products"></div>
+      </section>
+
+      <section>
+        <h2>2. Escolha os sabores e adicionais</h2>
+        <div class="flavors" id="flavors"></div>
+      </section>
+
+      <section>
+        <h2>3. Seus dados para entrega</h2>
+        <label class="field" for="customer">Nome completo *</label>
+        <input id="customer" type="text" placeholder="Como podemos te chamar?" autocomplete="name">
+        <label class="field" for="address">Endereço completo *</label>
+        <input id="address" type="text" placeholder="Rua, número, bairro e complemento" autocomplete="street-address">
+        <label class="field" for="phone">Telefone (opcional)</label>
+        <input id="phone" type="tel" placeholder="(DDD) 99999-9999" autocomplete="tel">
+        <label class="field" for="notes">Observações (opcional)</label>
+        <textarea id="notes" placeholder="Ex.: tirar algum ingrediente, ponto de referência..."></textarea>
+      </section>
+
+      <section>
+        <h2>4. Forma de pagamento</h2>
+        <div class="payment">
+          <label><input type="radio" name="payment" value="Pix" checked> Pix</label>
+          <label><input type="radio" name="payment" value="Dinheiro"> Dinheiro</label>
+          <label><input type="radio" name="payment" value="Cartão"> Cartão</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Resumo do pedido</h2>
+        <div class="summary">
+          <div id="summaryItems"><span class="hint">Seu carrinho está vazio.</span></div>
+          <div class="summary-row total">
+            <span>Total dos produtos</span>
+            <span id="total">R$ 0,00</span>
+          </div>
+          <p class="hint">A taxa de entrega será confirmada pelo atendimento.</p>
+        </div>
+        <button class="send" id="sendOrder" disabled>📲 FINALIZAR PEDIDO PELO WHATSAPP</button>
+        <p class="hint">O WhatsApp abrirá com a mensagem pronta. Confira e toque em Enviar.</p>
+      </section>
+      <footer>Obrigado pela preferência! 💜</footer>
+    </main>
+  </div>
+
+  <script>
+    // EDITE AQUI: número do WhatsApp com código do país + DDD + número.
+    // Exemplo: 5514999999999. O número informado foi 5514991556727.
+    const WHATSAPP_NUMBER = "5514991556727";
+
+    // EDITE AQUI: nomes e preços dos tamanhos.
+    const products = [
+      { id: "300", name: "Açaí 300 ml", price: 12.00 },
+      { id: "500", name: "Açaí 500 ml", price: 17.00 },
+      { id: "700", name: "Açaí 700 ml", price: 22.00 }
+    ];
+
+    // EDITE AQUI: sabores e adicionais disponíveis.
+    const flavors = [
+      "Morango", "Banana", "Leite em pó", "Granola", "Paçoca",
+      "Leite condensado", "Nutella", "Confete", "Ovomaltine"
+    ];
+
+    const cart = Object.fromEntries(products.map(p => [p.id, 0]));
+    const money = value => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function renderProducts() {
+      document.getElementById("products").innerHTML = products.map(p => `
+        <div class="product">
+          <div><strong>${p.name}</strong><div class="price">${money(p.price)}</div></div>
+          <div class="counter">
+            <button type="button" aria-label="Diminuir ${p.name}" onclick="changeQty('${p.id}', -1)">−</button>
+            <span class="count" id="count-${p.id}">0</span>
+            <button type="button" aria-label="Adicionar ${p.name}" onclick="changeQty('${p.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderFlavors() {
+      document.getElementById("flavors").innerHTML = flavors.map((flavor, i) => `
+        <label class="flavor">
+          <input type="checkbox" name="flavor" value="${flavor}">
+          <span>${flavor}</span>
+        </label>
+      `).join("");
+    }
+
+    function changeQty(id, amount) {
+      cart[id] = Math.max(0, cart[id] + amount);
+      document.getElementById(`count-${id}`).textContent = cart[id];
+      updateSummary();
+    }
+
+    function getTotal() {
+      return products.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+    }
+
+    function updateSummary() {
+      const selected = products.filter(p => cart[p.id] > 0);
+      const summary = document.getElementById("summaryItems");
+      summary.innerHTML = selected.length
+        ? selected.map(p => `<div class="summary-row"><span>${cart[p.id]}x ${p.name}</span><strong>${money(cart[p.id] * p.price)}</strong></div>`).join("")
+        : '<span class="hint">Seu carrinho está vazio.</span>';
+      document.getElementById("total").textContent = money(getTotal());
+      validateForm();
+    }
+
+    function validateForm() {
+      const hasItems = products.some(p => cart[p.id] > 0);
+      const hasName = document.getElementById("customer").value.trim().length > 0;
+      const hasAddress = document.getElementById("address").value.trim().length > 0;
+      document.getElementById("sendOrder").disabled = !(hasItems && hasName && hasAddress);
+    }
+
+    function sendOrder() {
+      const customer = document.getElementById("customer").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+      const selectedFlavors = [...document.querySelectorAll('input[name="flavor"]:checked')].map(el => el.value);
+      const orderLines = products
+        .filter(p => cart[p.id] > 0)
+        .map(p => `${cart[p.id]}x ${p.name} - ${money(cart[p.id] * p.price)}`);
+
+      const message = [
+        "🍇 *NOVO PEDIDO - AÇAÍ DELIVERY*",
+        "",
+        `👤 *Cliente:* ${customer}`,
+        `📍 *Endereço:* ${address}`,
+        phone ? `📞 *Telefone:* ${phone}` : null,
+        "",
+        "🛒 *PEDIDO:*",
+        ...orderLines,
+        "",
+        `🍓 *Sabores e adicionais:* ${selectedFlavors.length ? selectedFlavors.join(", ") : "Não selecionados"}`,
+        `📝 *Observações:* ${notes || "Nenhuma"}`,
+        `💳 *Pagamento:* ${payment}`,
+        "",
+        `💰 *TOTAL DOS PRODUTOS: ${money(getTotal())}*`,
+        "",
+        "Aguardo a confirmação do pedido!"
+      ].filter(line => line !== null).join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    document.getElementById("sendOrder").addEventListener("click", sendOrder);
+    ["customer", "address"].forEach(id => {
+      document.getElementById(id).addEventListener("input", validateForm);
+    });
+
+    renderProducts();
+    renderFlavors();
+    updateSummary();
+  </script>
+</body>
+</html>
